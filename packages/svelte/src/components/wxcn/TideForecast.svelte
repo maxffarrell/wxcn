@@ -224,11 +224,11 @@
 		</div>
 	{/snippet}
 
-	<Card.Header class={size === 'sm' ? 'flex items-baseline justify-between gap-2' : undefined}
-		><Card.Title>{day?.label ?? 'Tides'}</Card.Title><Card.Description
-			>{location.label}</Card.Description
-		>{@render action(false)}</Card.Header
-	>
+	<Card.Header class={size === 'sm' ? 'flex items-baseline justify-between gap-2' : undefined}>
+		<Card.Title>{day?.label ?? 'Tides'}</Card.Title><Card.Description>
+			{location.label}
+		</Card.Description>{@render action(false)}
+	</Card.Header>
 	<Card.Content class={size === 'sm' || density === 'compact' ? 'grid gap-3' : 'grid gap-5'}>
 		{#if viewTide.events.length || viewTide.points.length}
 			<div class={`flex items-end justify-between gap-3 ${day ? '' : 'flex-wrap'}`}>
@@ -267,15 +267,15 @@
 								: 'Tide outlook'}
 					</p>
 					<p class="mt-1 tabular-nums" data-slot="tide-time">
-						<span class="sr-only">{time(viewDisplayedTime)}</span><span aria-hidden="true"
-							>{#each viewTimeParts as part}{#if part.type === 'hour' || part.type === 'minute'}<NumberFlow
+						<span class="sr-only">{time(viewDisplayedTime)}</span><span aria-hidden="true">
+							{#each viewTimeParts as part}{#if part.type === 'hour' || part.type === 'minute'}<NumberFlow
 										value={Number(part.value)}
 										format={{
 											minimumIntegerDigits: part.type === 'minute' ? 2 : 1,
 											useGrouping: false
 										}}
-									/>{:else}{part.value}{/if}{/each}</span
-						>
+									/>{:else}{part.value}{/if}{/each}
+						</span>
 					</p>
 				</div>
 			</div>
@@ -349,9 +349,9 @@
 						<div
 							class={`flex justify-between gap-1 text-[10px] text-muted-foreground ${size === 'sm' ? '' : '-mt-2'}`}
 						>
-							<span>{time(viewChartData[0].time)}</span>{#if size !== 'sm'}<span
-									>MLLW · {viewTide.points.length ? 'predicted curve' : 'extrema only'}</span
-								>{/if}<span>{time(viewChartData.at(-1)!.time)}</span>
+							<span>{time(viewChartData[0].time)}</span>{#if size !== 'sm'}<span>
+									MLLW · {viewTide.points.length ? 'predicted curve' : 'extrema only'}
+								</span>{/if}<span>{time(viewChartData.at(-1)!.time)}</span>
 						</div>
 					{/if}
 				</div>
@@ -365,8 +365,10 @@
 							class={`grid grid-cols-[auto_1fr_auto] items-center gap-3 text-xs ${density === 'compact' ? 'py-2' : 'py-3'}`}
 						>
 							<span>{event.type === 'H' ? 'High tide' : 'Low tide'}</span><span
-								class="ml-auto text-muted-foreground">{dateTime(event)}</span
-							><span class="tabular-nums">{height(Number(event.height))} {symbol}</span>
+								class="ml-auto text-muted-foreground"
+							>
+								{dateTime(event)}
+							</span><span class="tabular-nums">{height(Number(event.height))} {symbol}</span>
 						</div>{/each}
 				</div>
 			{/if}
@@ -410,8 +412,10 @@
 						<span class="font-medium">{event.type === 'H' ? 'High tide' : 'Low tide'}</span>
 						<time
 							datetime={new Date(tideTimestamp(event.time)).toISOString()}
-							class="text-right text-muted-foreground">{dateTime(event)}</time
+							class="text-right text-muted-foreground"
 						>
+							{dateTime(event)}
+						</time>
 						<span class="text-right tabular-nums">{height(Number(event.height))} {symbol}</span>
 					</div>
 				{:else}

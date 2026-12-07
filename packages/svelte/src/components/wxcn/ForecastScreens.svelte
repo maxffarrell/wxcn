@@ -98,26 +98,29 @@
 />
 
 {#snippet weekAction(onSurface: boolean)}
-	{#if interactive && showWeek}<Card.Action
-			><Button
+	{#if interactive && showWeek}<Card.Action>
+			<Button
 				variant="ghost"
 				size="sm"
 				class={`h-6 px-1.5 text-[10px] font-medium ${onSurface ? 'text-white/80 hover:bg-white/10 hover:text-white' : 'text-muted-foreground hover:text-foreground'}`}
 				aria-label={summary ? actionLabel : `View ${title.toLowerCase()} week`}
-				onclick={(event) => open('week', event.currentTarget)}>{actionLabel}</Button
-			></Card.Action
-		>{/if}
+				onclick={(event) => open('week', event.currentTarget)}
+			>
+				{actionLabel}
+			</Button>
+		</Card.Action>{/if}
 {/snippet}
 {#snippet backAction(onSurface: boolean)}
-	<Card.Action
-		><Button
+	<Card.Action>
+		<Button
 			variant="ghost"
 			size="sm"
 			class={`h-6 gap-1 px-1.5 text-[10px] ${onSurface ? 'text-white/80 hover:bg-white/10 hover:text-white' : 'text-muted-foreground'}`}
 			onclick={back}
-			><ForecastIcon name="arrowDown" iconSet={iconType} class="size-3 rotate-90" />Back</Button
-		></Card.Action
-	>
+		>
+			<ForecastIcon name="arrowDown" iconSet={iconType} class="size-3 rotate-90" />Back
+		</Button>
+	</Card.Action>
 {/snippet}
 
 <!-- The original layout reserves the card's dimensions while navigation is open. -->
@@ -173,8 +176,9 @@
 										<span
 											class="truncate text-muted-foreground"
 											title={day.entries.map((entry) => entry.summary).join(' · ')}
-											>{day.entries.map((entry) => entry.summary).join(' · ')}</span
 										>
+											{day.entries.map((entry) => entry.summary).join(' · ')}
+										</span>
 									{/if}
 								</button>
 							{/each}

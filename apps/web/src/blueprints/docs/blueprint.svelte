@@ -20,10 +20,9 @@
 	let { children }: { children: Snippet } = $props();
 </script>
 
-<svelte:head
-	><title>{page.url.pathname.endsWith('endpoints') ? 'Data sources' : 'Components'} — wxcn</title
-	></svelte:head
->
+<svelte:head>
+	<title>{page.url.pathname.endsWith('endpoints') ? 'Data sources' : 'Components'} — wxcn</title>
+</svelte:head>
 <div class="container grid gap-10 py-10 lg:grid-cols-[180px_minmax(0,1fr)]">
 	<aside class="hidden lg:block">
 		<nav
@@ -35,8 +34,9 @@
 					href={link.href}
 					aria-current={page.url.pathname === link.href ? 'page' : undefined}
 					class="rounded-md px-3 py-2 text-muted-foreground hover:bg-muted aria-[current=page]:bg-muted aria-[current=page]:text-foreground"
-					>{link.label}</a
-				>{/each}
+				>
+					{link.label}
+				</a>{/each}
 		</nav>
 	</aside>
 	<main class="wxcn-docs max-w-5xl">{@render children()}</main>

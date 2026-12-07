@@ -27,8 +27,10 @@
 					class="size-4 sm:hidden"
 					aria-hidden="true"
 				/>{:else}<IconBrandReact class="size-4 sm:hidden" aria-hidden="true" />{/if}<span
-				class="sr-only sm:not-sr-only">{entry.label}</span
+				class="sr-only sm:not-sr-only"
 			>
+				{entry.label}
+			</span>
 		</a>
 	{/each}
 </div>

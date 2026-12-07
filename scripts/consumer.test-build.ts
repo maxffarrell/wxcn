@@ -57,6 +57,7 @@ try {
 			[
 				'svelte',
 				'svelte-check-native',
+				'@typescript/native-preview',
 				'typescript',
 				'vite',
 				'@sveltejs/vite-plugin-svelte',
@@ -65,7 +66,9 @@ try {
 				'@types/node'
 			].map((name) => [
 				name,
-				name === 'typescript' ? workspace.devDependencies.typescript : web.devDependencies[name]
+				name === 'typescript' || name === '@typescript/native-preview'
+					? workspace.devDependencies[name]
+					: web.devDependencies[name]
 			])
 		),
 		dependencies: {

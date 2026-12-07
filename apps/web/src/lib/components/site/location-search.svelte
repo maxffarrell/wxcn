@@ -71,8 +71,10 @@
 	<Popover.Trigger
 		class="flex size-8 shrink-0 items-center justify-center rounded-md hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
 		aria-label={`Change location, current location: ${label}`}
-		title={label || 'Change location'}><MapPin class="size-4" /></Popover.Trigger
+		title={label || 'Change location'}
 	>
+		<MapPin class="size-4" />
+	</Popover.Trigger>
 	<Popover.Content align="end" class="w-72 max-w-[calc(100vw-1rem)]">
 		<p class="px-1 text-xs text-muted-foreground">{label}</p>
 		<input
@@ -95,8 +97,10 @@
 				open = false;
 				query = '';
 				onlocate();
-			}}>Use my location</button
+			}}
 		>
+			Use my location
+		</button>
 		<div
 			id={`${id}-results`}
 			role="listbox"
@@ -111,8 +115,10 @@
 					aria-selected={active === index}
 					class="w-full rounded-sm px-2 py-2 text-left text-sm hover:bg-accent aria-selected:bg-accent"
 					onpointermove={() => (active = index)}
-					onclick={() => choose(place)}>{place.label}</button
+					onclick={() => choose(place)}
 				>
+					{place.label}
+				</button>
 			{/each}
 		</div>
 		{#if query.length >= 2}<p role="status" class="px-2 py-1 text-xs text-muted-foreground">

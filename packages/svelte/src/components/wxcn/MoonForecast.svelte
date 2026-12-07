@@ -65,11 +65,11 @@
 			? forecast
 			: getMoonForecast(new Date(day.entries[0].time))
 		: forecast}
-	<Card.Header
-		><Card.Title>{day?.label ?? 'Moon phase'}</Card.Title><Card.Description
-			>{location.label}</Card.Description
-		>{@render action(false)}</Card.Header
-	>
+	<Card.Header>
+		<Card.Title>{day?.label ?? 'Moon phase'}</Card.Title><Card.Description>
+			{location.label}
+		</Card.Description>{@render action(false)}
+	</Card.Header>
 	<Card.Content class={density === 'compact' ? 'grid gap-3' : 'grid gap-5'}>
 		<div
 			class={`flex items-center gap-4 ${size === 'lg' ? 'flex-col rounded-lg bg-muted/20 p-5 text-center' : ''}`}
@@ -145,9 +145,9 @@
 							<MoonDisc phase={phase.phase} label={phase.phaseName} class="size-full" />
 						</div>
 						<span class="min-w-0 flex-1 font-medium">{phase.phaseName}</span>
-						<time datetime={phase.date} class="shrink-0 text-muted-foreground"
-							>{date(phase.date)}</time
-						>
+						<time datetime={phase.date} class="shrink-0 text-muted-foreground">
+							{date(phase.date)}
+						</time>
 					</div>
 				{/each}
 			</div>

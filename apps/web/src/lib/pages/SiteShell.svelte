@@ -31,29 +31,34 @@
 	<a
 		href="#main-content"
 		class="sr-only fixed top-2 left-2 z-50 rounded bg-primary p-3 text-primary-foreground focus:not-sr-only"
-		>Skip to content</a
 	>
+		Skip to content
+	</a>
 	<header class="fixed inset-x-0 top-0 z-50 w-full bg-background">
 		<div class="flex h-16 items-center gap-6 px-4 md:px-6">
 			<MobileNav class="flex lg:hidden" />
 			<a
 				href={page.href('/')}
 				class="hidden items-center gap-2 text-sm font-semibold lg:flex"
-				aria-label="wxcn home"><Logo class="size-6" /><span>wxcn</span></a
+				aria-label="wxcn home"
 			>
+				<Logo class="size-6" /><span>wxcn</span>
+			</a>
 			<nav aria-label="Main navigation" class="hidden items-center gap-5 text-sm lg:flex">
 				{#each mainNavItems.slice(1) as link}<a
 						href={page.href(link.href)}
 						class="text-muted-foreground hover:text-foreground aria-[current=page]:text-foreground"
-						aria-current={page.path === link.href ? 'page' : undefined}>{link.title}</a
-					>{/each}
+						aria-current={page.path === link.href ? 'page' : undefined}
+					>
+						{link.title}
+					</a>{/each}
 			</nav>
 			<div class="ml-auto flex items-center gap-2">
 				<GithubLink />
 				<div class="h-4 w-px bg-border"></div>
-				<ModeSwitcher />{#if page.path !== '/'}<Button href={page.href('/')} size="sm"
-						>Customize</Button
-					>{/if}
+				<ModeSwitcher />{#if page.path !== '/'}<Button href={page.href('/')} size="sm">
+						Customize
+					</Button>{/if}
 			</div>
 		</div>
 	</header>
@@ -66,7 +71,8 @@
 					? 'https://ui.shadcn.com'
 					: 'https://www.shadcn-svelte.com'}
 				class="underline underline-offset-4"
-				>{page.framework === 'react' ? 'shadcn/ui' : 'shadcn-svelte'}</a
-			>. Open source. Open code.
+			>
+				{page.framework === 'react' ? 'shadcn/ui' : 'shadcn-svelte'}
+			</a>. Open source. Open code.
 		</footer>{/if}
 </Tooltip.Provider>

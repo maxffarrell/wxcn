@@ -403,12 +403,12 @@
 	);
 </script>
 
-<svelte:head
-	><title>wxcn — Make the forecast your own</title><meta
+<svelte:head>
+	<title>wxcn — Make the forecast your own</title><meta
 		name="description"
 		content={`Customize weather, moon, and tide cards for your ${isReact ? 'shadcn/ui React' : page.framework === 'vue' ? 'shadcn-vue' : 'shadcn-svelte'} project. Explore sizes, data density, themes, and icons.`}
-	/></svelte:head
->
+	/>
+</svelte:head>
 
 {#snippet card(
 	collection: string,
@@ -537,10 +537,13 @@
 							class="size-8 shrink-0 px-0 sm:w-auto sm:px-3"
 							title={entry.label}
 							onclick={() => selectItem(entry.value)}
-							><entry.icon class="size-4 sm:hidden" aria-hidden="true" /><span
-								class="sr-only sm:not-sr-only">{entry.label}</span
-							></Button
-						>{/each}
+						>
+							<entry.icon class="size-4 sm:hidden" aria-hidden="true" /><span
+								class="sr-only sm:not-sr-only"
+							>
+								{entry.label}
+							</span>
+						</Button>{/each}
 				</nav>
 				<LocationSearch
 					label={location.label ?? ''}
@@ -620,14 +623,16 @@
 			class="dark isolate z-10 max-h-full min-h-0 w-full self-start rounded-2xl bg-card/90 shadow-xl backdrop-blur-xl md:w-48 2xl:w-56"
 			size="sm"
 		>
-			<Card.Header class="hidden items-center justify-between gap-2 border-b md:flex"
-				><span class="text-sm font-medium">Customize</span><Button
+			<Card.Header class="hidden items-center justify-between gap-2 border-b md:flex">
+				<span class="text-sm font-medium">Customize</span><Button
 					size="icon-xs"
 					variant="ghost"
 					aria-label="Reset appearance"
-					onclick={reset}><RotateCcw class="size-3.5" /></Button
-				></Card.Header
-			>
+					onclick={reset}
+				>
+					<RotateCcw class="size-3.5" />
+				</Button>
+			</Card.Header>
 			<Card.Content
 				data-slot="picker-scroll"
 				class="no-scrollbar min-h-0 flex-1 touch-pan-x overflow-x-auto overflow-y-hidden overscroll-x-contain md:touch-pan-y md:overflow-x-hidden md:overflow-y-auto"
@@ -748,48 +753,51 @@
 						bind:value={windUnit}
 						options={['mph', 'km/h', 'm/s', 'knots'].map((value) => ({ value, label: value }))}
 					/>
-				</div></Card.Content
-			>
+				</div>
+			</Card.Content>
 			<Card.Footer class="flex min-w-0 gap-2 md:flex-col md:**:[button,a]:w-full">
 				<Button
 					variant="outline"
 					onclick={() => (codeOpen = true)}
 					class="min-w-0 flex-1 touch-manipulation overflow-hidden bg-transparent! px-2! py-0! text-sm! transition-none select-none hover:bg-muted! md:flex-none pointer-coarse:h-10!"
-					>Get Code</Button
 				>
+					Get Code
+				</Button>
 				<Button
 					variant="outline"
 					onclick={() => (presetOpen = true)}
 					class="max-w-20 min-w-0 flex-1 touch-manipulation bg-transparent! px-2! py-0! text-sm! transition-none select-none hover:bg-muted! sm:max-w-none md:flex-none pointer-coarse:h-10!"
-					>Open</Button
 				>
+					Open
+				</Button>
 				<Button
 					variant="outline"
 					onclick={shuffle}
 					class="max-w-20 min-w-0 flex-1 touch-manipulation bg-transparent! px-2! py-0! text-sm! transition-none select-none hover:bg-muted! sm:max-w-none md:flex-none pointer-coarse:h-10!"
-					>Shuffle</Button
 				>
+					Shuffle
+				</Button>
 			</Card.Footer>
 		</Card.Root>
 	</div>
 </main>
-<Dialog.Root bind:open={presetOpen}
-	><Dialog.Content class="dark"
-		><form
+<Dialog.Root bind:open={presetOpen}>
+	<Dialog.Content class="dark">
+		<form
 			onsubmit={(e) => {
 				e.preventDefault();
 				openPreset();
 			}}
 		>
-			<Dialog.Header
-				><Dialog.Title>Open Preset</Dialog.Title><Dialog.Description
-					>Paste a {isReact
+			<Dialog.Header>
+				<Dialog.Title>Open Preset</Dialog.Title><Dialog.Description>
+					Paste a {isReact
 						? 'shadcn/ui'
 						: page.framework === 'vue'
 							? 'wxcn designer'
-							: 'shadcn-svelte'} preset code to load a saved configuration.</Dialog.Description
-				></Dialog.Header
-			><label for="preset-code" class="sr-only">Preset code</label><input
+							: 'shadcn-svelte'} preset code to load a saved configuration.
+				</Dialog.Description>
+			</Dialog.Header><label for="preset-code" class="sr-only">Preset code</label><input
 				id="preset-code"
 				bind:value={presetInput}
 				placeholder="b0 or --preset b0"
@@ -801,20 +809,21 @@
 						: page.framework === 'vue'
 							? 'wxcn designer'
 							: 'shadcn-svelte'} preset.
-				</p>{/if}<Dialog.Footer
-				><Button type="button" variant="outline" onclick={() => (presetOpen = false)}>Cancel</Button
-				><Button type="submit" disabled={!nextPreset}>Open</Button></Dialog.Footer
-			>
-		</form></Dialog.Content
-	></Dialog.Root
->
-<Dialog.Root bind:open={codeOpen}
-	><Dialog.Content class="sm:max-w-2xl"
-		><Dialog.Header
-			><Dialog.Title>Add to your project</Dialog.Title><Dialog.Description
-				>Install the selected collection. Your base components, theme, and icon library stay yours.</Dialog.Description
-			></Dialog.Header
-		><PMBlock
+				</p>{/if}<Dialog.Footer>
+				<Button type="button" variant="outline" onclick={() => (presetOpen = false)}>
+					Cancel
+				</Button><Button type="submit" disabled={!nextPreset}>Open</Button>
+			</Dialog.Footer>
+		</form>
+	</Dialog.Content>
+</Dialog.Root>
+<Dialog.Root bind:open={codeOpen}>
+	<Dialog.Content class="sm:max-w-2xl">
+		<Dialog.Header>
+			<Dialog.Title>Add to your project</Dialog.Title><Dialog.Description>
+				Install the selected collection. Your base components, theme, and icon library stay yours.
+			</Dialog.Description>
+		</Dialog.Header><PMBlock
 			type="execute"
 			command={[
 				isReact
@@ -830,9 +839,9 @@
 			Use <code>size="sm" | "default" | "lg"</code> and
 			<code>density="compact" | "comfortable"</code> to adapt each card. Set
 			<code>interactive={interaction === 'on' ? '{true}' : '{false}'}</code> for the selected interaction.
-		</p></Dialog.Content
-	></Dialog.Root
->
+		</p>
+	</Dialog.Content>
+</Dialog.Root>
 
 <style>
 	.preview-surface :global([data-slot='card-title']) {

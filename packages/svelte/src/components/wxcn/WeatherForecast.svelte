@@ -195,8 +195,9 @@
 			<Card.Title class="min-w-0 truncate">{day?.label ?? 'Weather'}</Card.Title>
 			<Card.Description
 				class={`truncate ${background === 'realistic' && view ? 'text-white/80' : ''}`}
-				>{location.label ?? 'Local forecast'}</Card.Description
 			>
+				{location.label ?? 'Local forecast'}
+			</Card.Description>
 			{@render action(background === 'realistic' && !!view)}
 		</Card.Header>
 		<Card.Content class="relative grid min-w-0 shrink-0 grid-cols-1 gap-5 py-(--card-spacing)">
@@ -229,23 +230,24 @@
 							class="mt-3 flex gap-4 text-sm tabular-nums"
 							data-slot="temperature-range"
 						>
-							{#if outlook.high !== null}<span aria-label={`High ${outlook.high} degrees`}
-									><ForecastIcon name="arrowUp" iconSet={iconType} class="inline size-3.5" />
-									{outlook.high}°</span
-								>{/if}
-							{#if outlook.low !== null}<span aria-label={`Low ${outlook.low} degrees`}
-									><ForecastIcon name="arrowDown" iconSet={iconType} class="inline size-3.5" />
-									{outlook.low}°</span
-								>{/if}
+							{#if outlook.high !== null}<span aria-label={`High ${outlook.high} degrees`}>
+									<ForecastIcon name="arrowUp" iconSet={iconType} class="inline size-3.5" />
+									{outlook.high}°
+								</span>{/if}
+							{#if outlook.low !== null}<span aria-label={`Low ${outlook.low} degrees`}>
+									<ForecastIcon name="arrowDown" iconSet={iconType} class="inline size-3.5" />
+									{outlook.low}°
+								</span>{/if}
 						</div>{/if}
 				</div>
 				<div class="flex flex-wrap items-center justify-between gap-3 text-xs">
-					<span class="flex items-center gap-2 opacity-80"
-						><ForecastIcon name="wind" iconSet={iconType} class="size-4" />Wind</span
-					>
-					<span class="tabular-nums"
-						>{view.windDirection} {convertWindSpeed(view.windSpeed, windUnit)}</span
-					>
+					<span class="flex items-center gap-2 opacity-80">
+						<ForecastIcon name="wind" iconSet={iconType} class="size-4" />Wind
+					</span>
+					<span class="tabular-nums">
+						{view.windDirection}
+						{convertWindSpeed(view.windSpeed, windUnit)}
+					</span>
 				</div>
 			{:else}<p role="status" class="py-8 text-center text-sm text-muted-foreground">
 					Current conditions unavailable.
@@ -275,12 +277,12 @@
 							class="grid min-w-0 grid-cols-[1fr_auto_1fr] items-center gap-4 border-b border-current/15 text-lg last:border-0"
 							title={hour.shortForecast}
 						>
-							<span class="opacity-75"
-								>{new Intl.DateTimeFormat('en-US', {
+							<span class="opacity-75">
+								{new Intl.DateTimeFormat('en-US', {
 									timeZone: displayTimeZone,
 									hour: 'numeric'
-								}).format(new Date(hour.startTime))}</span
-							>
+								}).format(new Date(hour.startTime))}
+							</span>
 							<ForecastIcon name={icon(hour)} iconSet={iconType} class="size-6 shrink-0" />
 							<span class="text-right font-medium tabular-nums">{temperature(hour)}°</span>
 						</div>
@@ -302,8 +304,9 @@
 										class="min-h-8 text-left underline-offset-4 hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-ring"
 										aria-label={`View details for ${period.name}`}
 										onclick={(event) => openDay(period.startTime, event.currentTarget)}
-										>{period.name}</button
-									>{:else}<p>{period.name}</p>{/if}
+									>
+										{period.name}
+									</button>{:else}<p>{period.name}</p>{/if}
 								{#if type === 'detailed' || (day && size !== 'sm')}<p
 										class={`mt-1 text-xs leading-5 ${day ? 'line-clamp-2' : ''} ${day && background === 'realistic' ? 'text-white/75' : 'text-muted-foreground'}`}
 									>
@@ -358,28 +361,31 @@
 						class="flex justify-center"
 						title={representative.shortForecast}
 						aria-label={representative.shortForecast}
-						><ForecastIcon
+					>
+						<ForecastIcon
 							name={icon(representative)}
 							iconSet={iconType}
 							class="size-[1.4em] text-muted-foreground"
-						/></span
-					>{:else}<span></span>{/if}
+						/>
+					</span>{:else}<span></span>{/if}
 				<span
 					class="grid grid-cols-[0.85em_minmax(0,1fr)] items-center gap-1 text-right tabular-nums"
 					aria-label={high !== null ? `High ${high} degrees` : 'High unavailable'}
-					><ForecastIcon
+				>
+					<ForecastIcon
 						name="arrowUp"
 						iconSet={iconType}
 						class="size-[1em] text-muted-foreground"
-					/><span>{high !== null ? `${high}°` : '—'}</span></span
-				>
+					/><span>{high !== null ? `${high}°` : '—'}</span>
+				</span>
 				<span
 					class="grid grid-cols-[0.85em_minmax(0,1fr)] items-center gap-1 text-right text-muted-foreground tabular-nums"
 					aria-label={overnight ? `Low ${temperature(overnight)} degrees` : 'Low unavailable'}
-					><ForecastIcon name="arrowDown" iconSet={iconType} class="size-[1em]" /><span
-						>{overnight ? `${temperature(overnight)}°` : '—'}</span
-					></span
 				>
+					<ForecastIcon name="arrowDown" iconSet={iconType} class="size-[1em]" /><span>
+						{overnight ? `${temperature(overnight)}°` : '—'}
+					</span>
+				</span>
 			</span>
 		{/snippet}
 		{#snippet children(openDay, action, visible)}

@@ -19,14 +19,14 @@
 </script>
 
 <svg viewBox="0 0 100 100" class={className} role="img" aria-label={label}>
-	<defs
-		><radialGradient id={`${id}-surface`} cx="42%" cy="38%" r="65%"
-			><stop stop-color="#f1f1ed" /><stop offset=".72" stop-color="#d9dad5" /><stop
+	<defs>
+		<radialGradient id={`${id}-surface`} cx="42%" cy="38%" r="65%">
+			<stop stop-color="#f1f1ed" /><stop offset=".72" stop-color="#d9dad5" /><stop
 				offset="1"
 				stop-color="#a8aca8"
-			/></radialGradient
-		></defs
-	>
+			/>
+		</radialGradient>
+	</defs>
 	<circle cx="50" cy="50" r="46" fill="#30343a" />
 	<path d={light} fill={`url(#${id}-surface)`} />
 	<circle

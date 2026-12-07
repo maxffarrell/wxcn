@@ -106,11 +106,11 @@
 			</Tooltip.Content>
 		</Tooltip.Root>
 	</div>
-	<span class="sr-only" role="status"
-		>{clipboard.status === 'failure'
+	<span class="sr-only" role="status">
+		{clipboard.status === 'failure'
 			? 'Unable to copy. Select and copy the command manually.'
 			: clipboard.copied
 				? 'Copied to clipboard'
-				: ''}</span
-	>
+				: ''}
+	</span>
 </figure>

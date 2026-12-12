@@ -35,7 +35,7 @@
 	"devDependencies": {
 		"@types/d3-shape": "3.2.0",
 		"svelte": "5.60.2",
-		"svelte-check-native": "1.13.0",
+		"svelte-check-native": "1.17.0",
 		"typescript": "6.0.3"
 	}
 }

@@ -69,7 +69,7 @@
 		"@astrojs/cloudflare": "15.0.0",
 		"@astrojs/svelte": "9.1.7",
 		"@internationalized/date": "3.12.4",
-		"@sveltejs/package": "3.0.3",
+		"@sveltejs/package": "4.0.1",
 		"@sveltejs/vite-plugin-svelte": "7.4.0",
 		"@tailwindcss/vite": "4.3.5",
 		"@types/d3-shape": "3.2.0",

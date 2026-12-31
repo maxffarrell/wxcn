@@ -75,6 +75,9 @@ jobs:
         wait: types
       - name: Build production preview
         run: pnpm ${{ matrix.build }}
-      - name: Validate Worker bundle
+      - name: Validate native Cloudflare build output
+        if: matrix.framework == 'svelte'
+        run: pnpm --filter @wxcn/web exec cf deploy --prebuilt --dry-run
+      - name: Validate existing Workers Builds Wrangler command
         if: matrix.framework == 'svelte'
         run: pnpm exec wrangler versions upload --dry-run

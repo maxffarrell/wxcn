@@ -2,6 +2,19 @@ import { tideState } from '@wxcn/core/tide-state.js';
 import { isDaylight } from './daylight.ts';
 import { loadCurrentWeather } from './current-weather.ts';
 import type { LocationInput, TidePrediction, WeatherPeriod } from '@wxcn/core/types.js';
+type PointResponse = {
+	properties?: {
+		forecast?: string;
+		forecastHourly?: string;
+		observationStations?: string;
+		timeZone?: string;
+		relativeLocation?: { properties?: { city?: string; state?: string } };
+	};
+};
+type ForecastResponse = { properties?: { periods?: WeatherPeriod[]; updated?: string } };
+type TideValue = { t: string; v: string; type?: string };
+type TideResponse = { predictions?: TideValue[]; data?: TideValue[] };
+
 export function coordinates(url: URL) {
 	const lat = url.searchParams.get('latitude'),
 		lon = url.searchParams.get('longitude');
@@ -33,34 +46,38 @@ export async function loadForecast(
 	);
 	if (!point.ok)
 		throw new Error('Weather is unavailable here. NWS forecasts cover the United States.');
-	const data = await point.json();
+	const data = (await point.json()) as PointResponse;
+	const properties = data?.properties;
+	if (typeof properties?.forecast !== 'string')
+		throw new Error('Invalid weather provider response.');
 	const hourlyRequest = (async (): Promise<WeatherPeriod[]> => {
 		try {
-			const url = new URL(data.properties.forecastHourly);
+			if (typeof properties.forecastHourly !== 'string') return [];
+			const url = new URL(properties.forecastHourly);
 			if (url.origin !== 'https://api.weather.gov') return [];
 			const response = await fetcher(url, { headers, signal: AbortSignal.timeout(12000) });
 			if (!response.ok) return [];
-			const hourly = await response.json();
-			return Array.isArray(hourly.properties?.periods) ? hourly.properties.periods : [];
+			const hourly = (await response.json()) as ForecastResponse;
+			return Array.isArray(hourly?.properties?.periods) ? hourly.properties.periods : [];
 		} catch {
 			return [];
 		}
 	})();
 	const observationRequest = loadCurrentWeather(
-		data.properties.observationStations,
-		data.properties.timeZone ?? 'UTC',
+		properties.observationStations,
+		properties.timeZone ?? 'UTC',
 		fetcher,
 		headers
 	);
-	const endpoint = new URL(data.properties.forecast);
+	const endpoint = new URL(properties.forecast);
 	if (endpoint.origin !== 'https://api.weather.gov')
 		throw new Error('Invalid weather provider response.');
 	const response = await fetcher(endpoint, { headers, signal: AbortSignal.timeout(12000) });
 	if (!response.ok) throw new Error('The weather service is temporarily unavailable.');
-	const forecast = await response.json();
-	if (!Array.isArray(forecast.properties?.periods) || !forecast.properties.periods.length)
+	const forecast = (await response.json()) as ForecastResponse;
+	if (!Array.isArray(forecast?.properties?.periods) || !forecast.properties.periods.length)
 		throw new Error('No forecast periods were returned.');
-	const relative = data.properties.relativeLocation?.properties;
+	const relative = properties.relativeLocation?.properties;
 	const currentWeather = await observationRequest;
 	if (currentWeather)
 		currentWeather.isDaytime = isDaylight(location.latitude, location.longitude, at);
@@ -68,13 +85,13 @@ export async function loadForecast(
 		location: {
 			...location,
 			label: relative?.city ? `${relative.city}, ${relative.state}` : 'Your location',
-			timeZone: data.properties.timeZone
+			timeZone: properties.timeZone
 		},
-		forecast: forecast.properties.periods as WeatherPeriod[],
+		forecast: forecast.properties.periods,
 		currentWeather,
 		hourlyForecast: await hourlyRequest,
 		updatedAt: forecast.properties.updated ?? new Date().toISOString(),
-		timeZone: data.properties.timeZone as string | undefined
+		timeZone: properties.timeZone
 	};
 }
 export type Station = {
@@ -132,8 +149,8 @@ export async function loadTides(
 			{ signal: AbortSignal.timeout(12000) }
 		);
 		if (!response.ok) throw new Error('The tide station service is unavailable.');
-		const data = await response.json();
-		if (!Array.isArray(data.stations)) throw new Error('No tide stations were returned.');
+		const data = (await response.json()) as { stations?: Station[] };
+		if (!Array.isArray(data?.stations)) throw new Error('No tide stations were returned.');
 		stationsCache = { stations: data.stations, expires: Date.now() + 86400000 };
 		stationCaches.set(fetcher, stationsCache);
 	}
@@ -143,8 +160,10 @@ export async function loadTides(
 			{ signal: searchSignal }
 		);
 		if (!response.ok) throw new Error('The tide station service is unavailable.');
-		const data = await response.json();
-		if (!Array.isArray(data.stations)) throw new Error('No water-level stations were returned.');
+		const data = (await response.json()) as {
+			stations?: (Station & { tidal?: boolean; greatlakes?: boolean })[];
+		};
+		if (!Array.isArray(data?.stations)) throw new Error('No water-level stations were returned.');
 		const active = new Set(
 			data.stations
 				.filter((s: { tidal?: boolean; greatlakes?: boolean }) => s.tidal === true && !s.greatlakes)
@@ -209,7 +228,7 @@ async function stationTides(
 			signal: AbortSignal.any([searchSignal, AbortSignal.timeout(4000)])
 		});
 		if (!response.ok) throw new Error('Tide data is temporarily unavailable.');
-		return response.json();
+		return (await response.json()) as TideResponse;
 	}
 	const [extrema, continuous, observed] = await Promise.all([
 		request({ product: 'predictions', begin_date: begin, range: '192', interval: 'hilo' }).catch(
@@ -233,7 +252,7 @@ async function stationTides(
 		Number.isFinite(Number(p.v));
 	const predictions = Array.isArray(extrema?.predictions)
 		? extrema.predictions.filter(
-				(p: { t: string; v: string; type: string }) =>
+				(p): p is TideValue & { type: 'H' | 'L' } =>
 					validPoint(p) && (p.type === 'H' || p.type === 'L')
 			)
 		: [];
@@ -252,7 +271,7 @@ async function stationTides(
 			distanceKm: Math.round(station.distance),
 			timeZone: location.timeZone ?? 'UTC'
 		},
-		predictions: predictions.map((p: { t: string; v: string; type: 'H' | 'L' }) => ({
+		predictions: predictions.map((p) => ({
 			...point(p),
 			type: p.type
 		})) as TidePrediction[],

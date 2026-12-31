@@ -1,7 +1,7 @@
 # DNS-AID
 
 wxcn's production origin is `https://wxcn.dev`, and its Worker custom domain is
-declared in `apps/web/wrangler.jsonc`. That Wrangler configuration does not own
+declared in `apps/web/cloudflare.config.ts`. That Cloudflare configuration does not own
 DNS zone records, DNSSEC, or a DNS-AID service endpoint. Do not infer DNS-AID
 readiness from a successful Worker deployment.
 
@@ -21,7 +21,7 @@ use `HTTPS` for an HTTPS endpoint (or `SVCB` for another protocol), and include
 DNSSEC is an external prerequisite. Enable signing at the authoritative provider,
 publish the resulting DS record at the registrar, and require validating
 resolvers to reject bogus or unsigned discovery data. This repository cannot
-prove either condition from `wrangler.jsonc`.
+prove either condition from `cloudflare.config.ts`.
 
 ## Verification evidence
 

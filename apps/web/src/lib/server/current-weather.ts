@@ -67,16 +67,18 @@ export async function loadCurrentWeather(
 	headers: Record<string, string>
 ): Promise<CurrentWeather | null> {
 	if (!stationsUrl) return null;
-	const get = async (value: string) => {
+	const get = async <T>(value: string): Promise<T> => {
 		const url = new URL(value);
 		if (url.origin !== 'https://api.weather.gov') throw new Error('Invalid observation provider');
 		const response = await fetcher(url, { headers, signal: AbortSignal.timeout(6000) });
 		if (!response.ok) throw new Error('Observation unavailable');
-		return response.json();
+		return (await response.json()) as T;
 	};
 	try {
-		const stations = await get(stationsUrl);
-		const stationUrls: string[] = (stations.features ?? [])
+		const stations = await get<{
+			features?: { id?: string; properties?: { stationIdentifier?: string } }[];
+		}>(stationsUrl);
+		const stationUrls: string[] = (Array.isArray(stations?.features) ? stations.features : [])
 			.slice(0, 3)
 			.map(
 				(s: { id?: string; properties?: { stationIdentifier?: string } }) =>
@@ -88,9 +90,11 @@ export async function loadCurrentWeather(
 					const url = new URL(`${station.replace(/\/$/, '')}/observations`);
 					url.searchParams.set('start', new Date(Date.now() - 26 * 3600000).toISOString());
 					url.searchParams.set('limit', '500');
-					const data = await get(url.href);
+					const data = await get<{ features?: { properties: Observation }[] }>(url.href);
 					return currentWeatherFromObservations(
-						(data.features ?? []).map((f: { properties: Observation }) => f.properties),
+						(Array.isArray(data?.features) ? data.features : []).map(
+							(f: { properties: Observation }) => f.properties
+						),
 						timeZone
 					);
 				} catch {

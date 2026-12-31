@@ -76,3 +76,23 @@ test('PMBlock resolves installation commands for every package manager', () => {
 		assert.ok(text.includes(args[2]));
 	}
 });
+
+test('malformed NWS envelopes fail closed, without following a non-provider forecast URL', async () => {
+	for (const body of [null, {}, { properties: null }, { properties: { forecast: 42 } }]) {
+		let calls = 0;
+		await assert.rejects(
+			loadForecast(austin, async () => {
+				calls++;
+				return Response.json(body);
+			}),
+			/Invalid weather provider response/
+		);
+		assert.equal(calls, 1);
+	}
+	await assert.rejects(
+		loadForecast(austin, async () =>
+			Response.json({ properties: { forecast: 'https://example.org/forecast' } })
+		),
+		/Invalid weather provider response/
+	);
+});

@@ -152,12 +152,13 @@
 			? page.url.searchParams.get('item')!
 			: 'all'
 	);
-	let location = $state<LocationInput>({
+	const sampleLocation: LocationInput = {
 		label: 'Austin, TX',
 		latitude: 30.2672,
 		longitude: -97.7431,
 		timeZone: 'America/Chicago'
-	});
+	};
+	let location = $state<LocationInput>(sampleLocation);
 	let hourlyForecast = $state<WeatherPeriod[]>([]);
 	let forecast = $state<WeatherPeriod[]>(sampleWeather),
 		moon = $state(sampleMoon),
@@ -177,7 +178,9 @@
 	let showTemperatureTrend = $state(true);
 	let showHighLow = $state(false);
 	let interaction = $state('on');
-	let status = $state<'sample' | 'locating' | 'loading' | 'live' | 'error'>('sample');
+	let status = $state<'sample' | 'locating' | 'loading' | 'live' | 'forecast-error' | 'error'>(
+		'sample'
+	);
 	let message = $state('Use your location to see your forecast in every card.'),
 		tideSource = $state('Coastal example · station time');
 	let locationRequest = 0;
@@ -268,8 +271,11 @@
 		coords: { latitude: number; longitude: number; label?: string },
 		request: number
 	) {
+		resetWeather();
 		status = 'loading';
-		message = 'Loading your local forecast…';
+		message = coords.label
+			? `Loading the forecast for ${coords.label}…`
+			: 'Loading your local forecast…';
 		void updateTides(coords);
 		const query = new URLSearchParams({
 			latitude: coords.latitude.toFixed(4),
@@ -289,10 +295,10 @@
 			moon = getMoonForecast(new Date());
 			status = 'live';
 			message = `Forecast for ${location.label}.`;
-		} catch (error) {
+		} catch {
 			if (request !== locationRequest) return;
-			status = 'error';
-			message = `${error instanceof Error ? error.message : 'Could not load weather.'} Showing the Austin example.`;
+			status = 'forecast-error';
+			message = `Could not load weather for ${coords.label ?? 'your location'}. Showing the Austin example.`;
 			return;
 		}
 	}
@@ -333,18 +339,16 @@
 			if (request === tideRequest) tideLoading = false;
 		}
 	}
-	function resetLocationData() {
-		++tideRequest;
-		tideLoading = false;
-		location = {
-			label: 'Austin, TX',
-			latitude: 30.2672,
-			longitude: -97.7431,
-			timeZone: 'America/Chicago'
-		};
+	function resetWeather() {
+		location = sampleLocation;
 		forecast = sampleWeather;
 		hourlyForecast = [];
 		currentWeather = sampleCurrentWeather;
+	}
+	function resetLocationData() {
+		resetWeather();
+		++tideRequest;
+		tideLoading = false;
 		tides = sampleTides;
 		tideSeries = undefined;
 		tideReading = null;
@@ -359,6 +363,8 @@
 	}
 
 	function useLocation() {
+		const request = ++locationRequest;
+		scene = 'live';
 		resetLocationData();
 		if (!navigator.geolocation) {
 			message =
@@ -367,7 +373,6 @@
 			status = 'error';
 			return;
 		}
-		const request = ++locationRequest;
 		status = 'locating';
 		message = 'Waiting for location permission…';
 		navigator.geolocation.getCurrentPosition(
@@ -530,7 +535,7 @@
 				class="flex shrink-0 flex-nowrap items-center gap-1 border-b bg-background px-2 py-2 sm:gap-2 sm:px-3"
 			>
 				<nav class="flex min-w-0 flex-1 gap-1 overflow-x-auto" aria-label="Card collection">
-					{#each [{ value: 'all', label: 'All cards', icon: LayoutGrid }, { value: 'weather', label: 'Weather', icon: CloudSun }, { value: 'moon', label: 'Moon', icon: Moon }, { value: 'tides', label: 'Tides', icon: Waves }] as entry}<Button
+					{#each [{ value: 'all', label: 'All cards', icon: LayoutGrid }, { value: 'weather', label: 'Weather', icon: CloudSun }, { value: 'moon', label: 'Moon', icon: Moon }, { value: 'tides', label: 'Tides', icon: Waves }] as entry (entry.value)}<Button
 							size="sm"
 							variant={item === entry.value ? 'secondary' : 'ghost'}
 							aria-pressed={item === entry.value}
@@ -555,7 +560,14 @@
 				/>
 				<FrameworkTabs />
 			</div>
-			<p class="sr-only" role="status">{message}</p>
+			<p
+				class={status === 'loading' || status === 'forecast-error'
+					? 'border-b bg-background px-3 py-2 text-xs text-muted-foreground'
+					: 'sr-only'}
+				role="status"
+			>
+				{message}
+			</p>
 			<div
 				class="min-h-0 flex-1 overflow-auto overscroll-contain bg-muted dark:bg-background"
 				data-slot="preview-scroll"
@@ -597,7 +609,7 @@
 						data-slot="example-wrapper"
 						class="mx-auto grid min-h-full w-full max-w-5xl min-w-0 content-center items-start gap-8 p-4 pt-2 sm:gap-12 sm:p-6 md:grid-cols-2 md:gap-8 lg:p-12 2xl:max-w-6xl"
 					>
-						{#each [{ label: 'Default', type: 'summary', size: 'default' }, { label: 'Small', type: 'simple', size: 'sm' }, { label: 'Detailed', type: 'detailed', size: 'lg' }, { label: 'Compact', type: 'summary', size: 'sm' }] as example}
+						{#each [{ label: 'Default', type: 'summary', size: 'default' }, { label: 'Small', type: 'simple', size: 'sm' }, { label: 'Detailed', type: 'detailed', size: 'lg' }, { label: 'Compact', type: 'summary', size: 'sm' }] as example (example.label)}
 							<section class="grid min-w-0 gap-4">
 								<h2 class="text-sm font-medium">{example.label}</h2>
 								<div

@@ -12,3 +12,11 @@ test('place search supports city/state prefixes and returns real coordinates', (
 	assert.deepEqual(searchLocations('zzzzzzzzzz'), []);
 	assert.ok(searchLocations('san').length <= 8);
 });
+
+test('place search prioritizes city prefixes and matches each word once', () => {
+	assert.ok(searchLocations('la').every(({ label }) => label.startsWith('La')));
+	assert.ok(searchLocations('san f')[0].label.startsWith('San F'));
+	assert.ok(!searchLocations('Indiana IN').some(({ label }) => label === 'Indiana, PA'));
+	assert.ok(searchLocations('NY, New York').some(({ label }) => label === 'New York, NY'));
+	assert.ok(searchLocations('new new').every(({ label }) => /new.*new/i.test(label)));
+});

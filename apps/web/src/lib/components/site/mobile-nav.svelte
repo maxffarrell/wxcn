@@ -26,10 +26,14 @@
 {#snippet MobileLink({ href, content, class: className, ...props }: MobileLinkProps)}
 	<a
 		href={href ? page.href(href) : href}
+		aria-current={page.path === href ? 'page' : undefined}
 		onclick={() => {
 			open = false;
 		}}
-		class={cn('flex items-center gap-2 text-2xl font-medium', className)}
+		class={cn(
+			'flex items-center gap-2 text-xl font-medium text-muted-foreground aria-[current=page]:text-foreground',
+			className
+		)}
 		{...props}
 	>
 		{content}
@@ -47,7 +51,7 @@
 				{...restProps}
 				variant="ghost"
 				class={cn(
-					'extend-touch-target h-8 touch-manipulation items-center justify-start gap-2.5 !p-0 hover:bg-transparent focus-visible:bg-transparent focus-visible:ring-0 active:!translate-y-0 active:bg-transparent active:!opacity-100 data-[state=open]:bg-transparent dark:hover:bg-transparent',
+					'extend-touch-target size-9 touch-manipulation items-center justify-center gap-2.5 !p-0 hover:bg-transparent focus-visible:bg-transparent focus-visible:ring-2 active:!translate-y-0 active:bg-transparent active:!opacity-100 data-[state=open]:bg-transparent dark:hover:bg-transparent',
 					className
 				)}
 			>
@@ -68,7 +72,6 @@
 					</div>
 					<span class="sr-only">Toggle Menu</span>
 				</div>
-				<span class="flex h-8 items-center text-lg leading-none font-medium"> Menu </span>
 			</Button>
 		{/snippet}
 	</Popover.Trigger>
@@ -76,7 +79,7 @@
 		class="no-scrollbar h-(--bits-popover-content-available-height) w-(--bits-popover-content-available-width) overflow-y-auto rounded-none border-none bg-background/90 p-0 shadow-none backdrop-blur duration-100"
 		align="start"
 		side="bottom"
-		alignOffset={-16}
+		alignOffset={-8}
 		sideOffset={14}
 		preventScroll
 	>

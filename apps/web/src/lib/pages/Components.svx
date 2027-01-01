@@ -13,6 +13,13 @@
 
 Weather, moon, and tide components for {framework} that inherit your {framework === 'React' ? 'shadcn/ui' : framework === 'Vue' ? 'shadcn-vue' : 'shadcn-svelte'} theme, base components, and icon library.
 
+<nav aria-label="On this page" class="docs-links">
+  <a href="#forecast-dashboard">Dashboard</a>
+  <a href="#weather-forecast">Weather</a>
+  <a href="#moon-forecast">Moon</a>
+  <a href="#tide-forecast">Tides</a>
+</nav>
+
 ## Time zones
 
 All cards use an explicit IANA `timeZone` prop first, then `location.timeZone`, then the visitor’s browser time zone after hydration (UTC during server rendering). `ForecastDashboard` forwards its explicit `timeZone` prop to all three cards. Location coordinates and the provider’s time zone remain separate from the display time zone.

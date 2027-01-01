@@ -47,15 +47,17 @@
 			}
 			class="gap-0"
 		>
-			<div class="flex items-center gap-2 border-b border-border/50 px-3 py-1">
-				<div class="flex size-4 items-center justify-center rounded-[1px] bg-foreground opacity-70">
+			<div class="flex items-center gap-2 border-b border-border/50 py-1 pr-10 pl-2 sm:pl-3">
+				<div
+					class="hidden size-4 items-center justify-center rounded-[1px] bg-foreground opacity-70 sm:flex"
+				>
 					<TerminalIcon class="size-3 text-background" />
 				</div>
-				<Tabs.List class="rounded-none bg-transparent p-0" data-llm-ignore>
+				<Tabs.List class="min-w-0 overflow-x-auto rounded-none bg-transparent p-0" data-llm-ignore>
 					{#each PACKAGE_MANAGERS as pm (pm)}
 						<Tabs.Trigger
 							value={pm}
-							class="[&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*='size-'])]:size-4 inline-flex h-7 flex-1 items-center justify-center gap-1.5 rounded-md border border-transparent px-2 py-1 pt-0.5 font-mono text-sm font-medium whitespace-nowrap text-foreground transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 data-[state=active]:border-input data-[state=active]:bg-accent data-[state=active]:shadow-none dark:text-muted-foreground dark:data-[state=active]:border-input dark:data-[state=active]:bg-input/30 dark:data-[state=active]:text-foreground"
+							class="[&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*='size-'])]:size-4 inline-flex h-7 flex-1 items-center justify-center gap-1.5 rounded-md border border-transparent px-1.5 py-1 pt-0.5 font-mono text-xs font-medium whitespace-nowrap text-foreground transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 data-[state=active]:border-input data-[state=active]:bg-accent data-[state=active]:shadow-none sm:px-2 sm:text-sm dark:text-muted-foreground dark:data-[state=active]:border-input dark:data-[state=active]:bg-input/30 dark:data-[state=active]:text-foreground"
 						>
 							{pm}
 						</Tabs.Trigger>
@@ -72,8 +74,8 @@
 						{#snippet child({ props })}
 							{@const { hidden, class: className, ...rest } = props}
 							<div {...rest} class={cn(className as string, (hidden as boolean) && 'hidden')}>
-								<pre class="m-0! border-0! bg-transparent! p-0!"><code
-										class="font-mono text-sm leading-none"
+								<pre class="m-0! border-0! bg-transparent! p-0! text-xs sm:text-sm"><code
+										class="font-mono leading-5 [overflow-wrap:anywhere] whitespace-pre-wrap sm:whitespace-pre"
 										data-language="bash">{getCommandText(pm)}</code
 									></pre>
 							</div>

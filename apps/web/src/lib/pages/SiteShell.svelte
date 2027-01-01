@@ -34,18 +34,18 @@
 	>
 		Skip to content
 	</a>
-	<header class="fixed inset-x-0 top-0 z-50 w-full bg-background">
-		<div class="flex h-16 items-center gap-6 px-4 md:px-6">
+	<header class="fixed inset-x-0 top-0 z-50 w-full bg-background/95 backdrop-blur-sm">
+		<div class="flex h-16 items-center gap-1 pr-3 pl-2 lg:gap-6 lg:px-6">
 			<MobileNav class="flex lg:hidden" />
 			<a
 				href={page.href('/')}
-				class="hidden items-center gap-2 text-sm font-semibold lg:flex"
+				class="flex items-center gap-1.5 text-sm font-semibold"
 				aria-label="wxcn home"
 			>
 				<Logo class="size-6" /><span>wxcn</span>
 			</a>
 			<nav aria-label="Main navigation" class="hidden items-center gap-5 text-sm lg:flex">
-				{#each mainNavItems.slice(1) as link}<a
+				{#each mainNavItems.slice(1) as link (link.href)}<a
 						href={page.href(link.href)}
 						class="text-muted-foreground hover:text-foreground aria-[current=page]:text-foreground"
 						aria-current={page.path === link.href ? 'page' : undefined}
@@ -53,10 +53,14 @@
 						{link.title}
 					</a>{/each}
 			</nav>
-			<div class="ml-auto flex items-center gap-2">
+			<div class="ml-auto flex items-center gap-1 sm:gap-2">
 				<GithubLink />
 				<div class="h-4 w-px bg-border"></div>
-				<ModeSwitcher />{#if page.path !== '/'}<Button href={page.href('/')} size="sm">
+				<ModeSwitcher />{#if page.path !== '/'}<Button
+						href={page.href('/')}
+						size="sm"
+						class="h-9 sm:h-8"
+					>
 						Customize
 					</Button>{/if}
 			</div>
@@ -69,10 +73,16 @@
 			Built with <a
 				href={page.framework === 'react'
 					? 'https://ui.shadcn.com'
-					: 'https://www.shadcn-svelte.com'}
+					: page.framework === 'vue'
+						? 'https://www.shadcn-vue.com'
+						: 'https://www.shadcn-svelte.com'}
 				class="underline underline-offset-4"
 			>
-				{page.framework === 'react' ? 'shadcn/ui' : 'shadcn-svelte'}
+				{page.framework === 'react'
+					? 'shadcn/ui'
+					: page.framework === 'vue'
+						? 'shadcn-vue'
+						: 'shadcn-svelte'}
 			</a>. Open source. Open code.
 		</footer>{/if}
 </Tooltip.Provider>

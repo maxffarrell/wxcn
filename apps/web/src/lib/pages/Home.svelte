@@ -184,6 +184,7 @@
 	let message = $state('Use your location to see your forecast in every card.'),
 		tideSource = $state('Coastal example · station time');
 	let locationRequest = 0;
+	let previewScroll: HTMLDivElement;
 
 	let tideLoading = $state(false);
 	let tideRequest = 0;
@@ -253,6 +254,7 @@
 		if (value === 'all') url.searchParams.delete('item');
 		else url.searchParams.set('item', value);
 		page.replace(url);
+		previewScroll.scrollTop = 0;
 	}
 	function reset() {
 		applyPreset(DEFAULT_PRESET_CONFIG);
@@ -521,7 +523,7 @@
 		/>{/if}
 {/snippet}
 <main
-	class="flex h-[calc(100svh-4rem)] min-h-0 flex-col gap-4 overflow-hidden bg-background p-4 pt-1 md:flex-row-reverse md:gap-6 md:p-6 md:pt-1"
+	class="flex h-[calc(100dvh-4rem)] min-h-0 flex-col gap-3 overflow-hidden bg-background p-3 pt-0 pb-[max(.75rem,env(safe-area-inset-bottom))] md:flex-row-reverse md:gap-6 md:p-6 md:pt-1"
 	data-slot="designer"
 >
 	<h1 class="sr-only">wxcn — weather, moon, and tide components</h1>
@@ -532,14 +534,17 @@
 			style={previewStyle}
 		>
 			<div
-				class="flex shrink-0 flex-nowrap items-center gap-1 border-b bg-background px-2 py-2 sm:gap-2 sm:px-3"
+				class="flex shrink-0 flex-nowrap items-center gap-1 border-b bg-background px-1.5 py-1.5 sm:gap-2 sm:px-3"
 			>
-				<nav class="flex min-w-0 flex-1 gap-1 overflow-x-auto" aria-label="Card collection">
+				<nav
+					class="flex min-w-0 flex-1 gap-0.5 overflow-x-auto sm:gap-1"
+					aria-label="Card collection"
+				>
 					{#each [{ value: 'all', label: 'All cards', icon: LayoutGrid }, { value: 'weather', label: 'Weather', icon: CloudSun }, { value: 'moon', label: 'Moon', icon: Moon }, { value: 'tides', label: 'Tides', icon: Waves }] as entry (entry.value)}<Button
 							size="sm"
 							variant={item === entry.value ? 'secondary' : 'ghost'}
 							aria-pressed={item === entry.value}
-							class="size-8 shrink-0 px-0 sm:w-auto sm:px-3"
+							class="h-9 w-8 shrink-0 px-0 min-[360px]:w-9 sm:h-8 sm:w-auto sm:px-1.5 lg:px-3"
 							title={entry.label}
 							onclick={() => selectItem(entry.value)}
 						>
@@ -569,37 +574,38 @@
 				{message}
 			</p>
 			<div
-				class="min-h-0 flex-1 overflow-auto overscroll-contain bg-muted dark:bg-background"
+				class="@container min-h-0 flex-1 overflow-auto overscroll-contain bg-muted/60 dark:bg-background"
+				bind:this={previewScroll}
 				data-slot="preview-scroll"
 				role="region"
 				aria-label={item === 'all' ? 'Component canvas, scroll to explore' : 'Component examples'}
 			>
 				{#if item === 'all'}
-					<div class="flex w-full min-w-max justify-center">
+					<div class="mx-auto w-full max-w-[100rem]">
 						<div
-							class="grid w-[1500px] grid-cols-[280px_360px_280px_400px] items-start gap-8 p-8 md:w-[1650px] md:grid-cols-[300px_400px_300px_430px] md:gap-10 md:p-10"
+							class="mx-auto grid max-w-md grid-cols-1 items-start gap-4 p-3 @sm:p-5 @min-[37rem]:max-w-5xl @min-[37rem]:grid-cols-2 @min-[37rem]:gap-6 @min-[72rem]:max-w-none @min-[72rem]:grid-cols-[1fr_1.2fr_1fr_1.2fr] @min-[72rem]:p-8"
 							data-slot="capture-target"
 						>
-							<div class="flex flex-col gap-8">
+							<div class="flex min-w-0 flex-col gap-[inherit]">
 								{@render card('weather', 'simple', 'sm')}{@render card(
 									'moon',
 									'summary'
 								)}{@render card('tides', 'simple', 'sm')}
 							</div>
-							<div class="flex flex-col gap-8">
+							<div class="flex min-w-0 flex-col gap-[inherit]">
 								{@render card('tides', 'summary')}{@render card('weather', 'summary')}{@render card(
 									'moon',
 									'simple',
 									'sm'
 								)}
 							</div>
-							<div class="flex flex-col gap-8">
+							<div class="flex min-w-0 flex-col gap-[inherit]">
 								{@render card('moon', 'detailed', 'lg')}{@render card(
 									'weather',
 									'simple'
 								)}{@render card('tides', 'simple')}
 							</div>
-							<div class="flex flex-col gap-8">
+							<div class="flex min-w-0 flex-col gap-[inherit]">
 								{@render card('weather', 'detailed', 'lg')}{@render card('tides', 'detailed', 'lg')}
 							</div>
 						</div>
@@ -607,14 +613,14 @@
 				{:else}
 					<div
 						data-slot="example-wrapper"
-						class="mx-auto grid min-h-full w-full max-w-5xl min-w-0 content-center items-start gap-8 p-4 pt-2 sm:gap-12 sm:p-6 md:grid-cols-2 md:gap-8 lg:p-12 2xl:max-w-6xl"
+						class="mx-auto grid min-h-full w-full max-w-md min-w-0 grid-cols-1 content-center items-start gap-6 p-3 @sm:p-5 @min-[37rem]:max-w-5xl @min-[37rem]:grid-cols-2 @min-[37rem]:gap-8 @min-[55rem]:p-10"
 					>
 						{#each [{ label: 'Default', type: 'summary', size: 'default' }, { label: 'Small', type: 'simple', size: 'sm' }, { label: 'Detailed', type: 'detailed', size: 'lg' }, { label: 'Compact', type: 'summary', size: 'sm' }] as example (example.label)}
-							<section class="grid min-w-0 gap-4">
+							<section class="grid min-w-0 grid-cols-1 gap-2.5">
 								<h2 class="text-sm font-medium">{example.label}</h2>
 								<div
-									class="max-w-full min-w-[220px] [resize:horizontal] overflow-auto"
-									aria-label="Resizable card preview"
+									class="max-w-full min-w-[min(220px,100%)] md:[resize:horizontal] md:overflow-auto"
+									aria-label="Card preview"
 								>
 									{@render card(
 										item,
@@ -632,7 +638,8 @@
 	</section>
 	<div class="isolate z-10 flex min-h-0 w-full flex-col gap-2 md:w-48 2xl:w-56">
 		<Card.Root
-			class="dark isolate z-10 max-h-full min-h-0 w-full self-start rounded-2xl bg-card/90 shadow-xl backdrop-blur-xl md:w-48 2xl:w-56"
+			data-customizer
+			class="dark isolate z-10 max-h-full min-h-0 w-full self-start rounded-2xl bg-card/90 shadow-md backdrop-blur-xl md:w-48 2xl:w-56"
 			size="sm"
 		>
 			<Card.Header class="hidden items-center justify-between gap-2 border-b md:flex">
@@ -767,34 +774,45 @@
 					/>
 				</div>
 			</Card.Content>
-			<Card.Footer class="flex min-w-0 gap-2 md:flex-col md:**:[button,a]:w-full">
+			<Card.Footer
+				class="grid min-w-0 grid-cols-[1.25fr_0.9fr_1fr_auto] gap-1.5 md:flex md:flex-col md:**:[button,a]:w-full"
+			>
 				<Button
-					variant="outline"
+					variant="default"
 					onclick={() => (codeOpen = true)}
-					class="min-w-0 flex-1 touch-manipulation overflow-hidden bg-transparent! px-2! py-0! text-sm! transition-none select-none hover:bg-muted! md:flex-none pointer-coarse:h-10!"
+					class="min-w-0 touch-manipulation px-1! py-0! text-sm! transition-none select-none md:flex-none pointer-coarse:h-10!"
 				>
 					Get Code
 				</Button>
 				<Button
 					variant="outline"
 					onclick={() => (presetOpen = true)}
-					class="max-w-20 min-w-0 flex-1 touch-manipulation bg-transparent! px-2! py-0! text-sm! transition-none select-none hover:bg-muted! sm:max-w-none md:flex-none pointer-coarse:h-10!"
+					class="min-w-0 touch-manipulation bg-transparent! px-2! py-0! text-sm! transition-none select-none hover:bg-muted! md:flex-none pointer-coarse:h-10!"
 				>
 					Open
 				</Button>
 				<Button
 					variant="outline"
 					onclick={shuffle}
-					class="max-w-20 min-w-0 flex-1 touch-manipulation bg-transparent! px-2! py-0! text-sm! transition-none select-none hover:bg-muted! sm:max-w-none md:flex-none pointer-coarse:h-10!"
+					class="min-w-0 touch-manipulation bg-transparent! px-2! py-0! text-sm! transition-none select-none hover:bg-muted! md:flex-none pointer-coarse:h-10!"
 				>
 					Shuffle
+				</Button>
+				<Button
+					class="shrink-0 md:hidden pointer-coarse:size-10"
+					variant="ghost"
+					size="icon"
+					aria-label="Reset appearance"
+					onclick={reset}
+				>
+					<RotateCcw class="size-4" />
 				</Button>
 			</Card.Footer>
 		</Card.Root>
 	</div>
 </main>
 <Dialog.Root bind:open={presetOpen}>
-	<Dialog.Content class="dark">
+	<Dialog.Content class="dark max-h-[90dvh] overflow-y-auto">
 		<form
 			onsubmit={(e) => {
 				e.preventDefault();
@@ -813,7 +831,7 @@
 				id="preset-code"
 				bind:value={presetInput}
 				placeholder="b0 or --preset b0"
-				class="my-4 h-10 w-full rounded-md border bg-transparent px-3 text-sm"
+				class="my-4 h-10 w-full rounded-md border bg-transparent px-3 text-base sm:text-sm"
 				aria-invalid={presetInput.length > 0 && !nextPreset}
 			/>{#if presetInput.length > 0 && !nextPreset}<p class="mb-3 text-xs text-destructive">
 					Enter a valid {isReact
@@ -830,7 +848,7 @@
 	</Dialog.Content>
 </Dialog.Root>
 <Dialog.Root bind:open={codeOpen}>
-	<Dialog.Content class="sm:max-w-2xl">
+	<Dialog.Content class="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">
 		<Dialog.Header>
 			<Dialog.Title>Add to your project</Dialog.Title><Dialog.Description>
 				Install the selected collection. Your base components, theme, and icon library stay yours.
@@ -858,5 +876,21 @@
 <style>
 	.preview-surface :global([data-slot='card-title']) {
 		font-family: var(--preview-heading);
+	}
+
+	@media (32rem <= width < 48rem) and (height < 31rem) {
+		:global([data-customizer]) {
+			flex-direction: row;
+			align-items: center;
+			padding-block: 0.5rem;
+			gap: 0;
+		}
+		:global([data-customizer] [data-slot='card-footer']) {
+			width: 19rem;
+			background: transparent;
+			padding-block: 0;
+			border-top: 0;
+			border-inline-start: 1px solid var(--border);
+		}
 	}
 </style>

@@ -1,5 +1,12 @@
 # Data sources
 
+<nav aria-label="On this page" class="docs-links">
+  <a href="#weather">Weather</a>
+  <a href="#tides">Tides</a>
+  <a href="#moon">Moon</a>
+  <a href="#location-search">Location search</a>
+</nav>
+
 ## Weather
 
 The website's `/api/forecast?latitude=30.2672&longitude=-97.7431` endpoint returns `location`, `currentWeather`, and `forecast` for United States locations using the National Weather Service. Current station observations are separate from forecast high and low temperatures. Missing or stale observations return `null` while forecast periods remain available.

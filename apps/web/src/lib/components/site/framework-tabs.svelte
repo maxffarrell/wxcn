@@ -7,17 +7,17 @@
 </script>
 
 <div
-	class="inline-flex h-8 shrink-0 items-center gap-1 rounded-lg bg-muted p-1"
+	class="inline-flex h-9 shrink-0 items-center gap-0.5 rounded-lg bg-muted p-1 sm:h-8 sm:gap-1"
 	role="navigation"
 	aria-label="Framework"
 >
 	{#each Object.entries(frameworks)
 		.filter(([, entry]) => entry.status === 'available')
-		.map(([name, entry]) => ({ name, label: entry.label })) as entry}
+		.map(([name, entry]) => ({ name, label: entry.label })) as entry (entry.name)}
 		<a
 			href={`${entry.name !== 'svelte' ? `/${entry.name}${page.path === '/' ? '' : page.path}` : page.path}${page.url.search}`}
 			aria-current={page.framework === entry.name ? 'page' : undefined}
-			class={`flex size-6 items-center justify-center rounded-md text-xs font-medium sm:h-auto sm:w-auto sm:px-3 sm:py-1 ${page.framework === entry.name ? 'bg-background shadow-xs' : 'text-muted-foreground hover:text-foreground'}`}
+			class={`flex size-7 items-center justify-center rounded-md text-xs font-medium min-[360px]:size-8 sm:h-auto sm:w-auto sm:px-3 sm:py-1 ${page.framework === entry.name ? 'bg-background shadow-xs' : 'text-muted-foreground hover:text-foreground'}`}
 			title={entry.label}
 		>
 			{#if entry.name === 'svelte'}<SvelteLogo

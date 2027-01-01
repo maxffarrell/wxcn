@@ -14,7 +14,7 @@
 
 <Menu.Root>
 	<PickerTrigger
-		class="relative w-40 shrink-0 touch-manipulation rounded-xl p-3 text-left ring-1 ring-foreground/10 select-none hover:bg-muted focus-visible:ring-foreground/50 focus-visible:outline-none data-[state=open]:bg-muted md:w-full md:rounded-lg md:px-2.5 md:py-2"
+		class="relative w-32 shrink-0 touch-manipulation rounded-xl px-3 py-2 text-left ring-1 ring-foreground/10 select-none hover:bg-muted focus-visible:ring-foreground/50 focus-visible:outline-none data-[state=open]:bg-muted md:w-full md:rounded-lg md:px-2.5 md:py-2"
 		aria-label={label}
 	>
 		<span class="block text-xs text-muted-foreground">{label}</span><span
@@ -31,7 +31,7 @@
 		sideOffset={20}
 	>
 		<Menu.RadioGroup bind:value>
-			{#each options as option}<Menu.RadioItem
+			{#each options as option (option.value)}<Menu.RadioItem
 					value={option.value}
 					class="gap-2 rounded-lg py-1.5 pl-2 font-medium focus:bg-neutral-600 focus:text-neutral-100 focus:**:text-neutral-100 dark:focus:bg-neutral-700/80 pointer-coarse:gap-3 pointer-coarse:py-2.5 pointer-coarse:pl-3 pointer-coarse:text-base"
 				>

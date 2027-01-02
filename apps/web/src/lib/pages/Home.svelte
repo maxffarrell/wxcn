@@ -187,6 +187,7 @@
 	let previewScroll: HTMLDivElement;
 
 	let tideLoading = $state(false);
+	let retryTides = $state<(() => void) | null>(null);
 	let tideRequest = 0;
 	$effect(() => {
 		for (const name of [font, heading]) {
@@ -310,6 +311,7 @@
 			latitude: String(coords.latitude),
 			longitude: String(coords.longitude)
 		});
+		retryTides = null;
 		tideLoading = true;
 		tides = [];
 		tideSeries = [];
@@ -317,9 +319,19 @@
 		tideLocation = { ...coords, label: 'Finding the nearest station with live tides' };
 		tideSource = 'Checking station readings and predictions…';
 		try {
-			const response = await fetch(`/api/tides?${query}`, { signal: AbortSignal.timeout(26000) });
-			const data = await response.json();
-			if (!response.ok) throw new Error(data.message);
+			const response = await fetch(`/api/tides?${query}`, { signal: AbortSignal.timeout(14000) });
+			if (request !== tideRequest) return;
+			let data;
+			if (response.status === 503) {
+				// NOAA may be reachable from the visitor even when the worker cannot reach it.
+				// Rank locally so only station IDs, never coordinates, go to NOAA.
+				const { nearestTides, fallbackStations } = await import('$lib/tide-data.js');
+				if (request !== tideRequest) return;
+				data = await nearestTides(coords, fallbackStations, fetch, AbortSignal.timeout(6000));
+			} else {
+				if (!response.ok) throw new Error('Tide service unavailable');
+				data = await response.json();
+			}
 			if (request !== tideRequest) return;
 			tides = data.predictions;
 			tideSeries = data.series ?? [];
@@ -337,6 +349,7 @@
 			if (request !== tideRequest) return;
 			tideLocation = { ...coords, label: 'Tide service unavailable' };
 			tideSource = 'Unable to load local tides';
+			retryTides = () => void updateTides(coords);
 		} finally {
 			if (request === tideRequest) tideLoading = false;
 		}
@@ -350,6 +363,7 @@
 	function resetLocationData() {
 		resetWeather();
 		++tideRequest;
+		retryTides = null;
 		tideLoading = false;
 		tides = sampleTides;
 		tideSeries = undefined;
@@ -423,53 +437,73 @@
 	size: 'sm' | 'default' | 'lg' = 'default',
 	cardDensity: CardDensity = density
 )}
-	{#if page.framework !== 'svelte'}<NativeForecast
-			kind={collection as 'weather' | 'moon' | 'tides'}
-			props={{
-				interactive: interaction === 'on',
-				size,
-				type: variant,
-				density: cardDensity,
-				iconType: icons.value,
-				...(collection === 'weather'
-					? {
-							unit,
-							windUnit,
-							forecast: displayedForecast,
-							hourlyForecast,
-							currentWeather:
-								scene === 'live'
-									? currentWeather
-									: {
-											...sampleCurrentWeather,
-											...displayedForecast[0],
-											name: 'Now',
-											observedAt: sampleCurrentWeather.observedAt
-										},
-							showTemperatureTrend,
-							showHighLow,
-							at:
-								skyPreview ??
-								(status === 'live' && scene === 'live'
-									? undefined
-									: Date.parse(sampleCurrentWeather.observedAt)),
-							location,
-							sourceLabel: weatherSource,
-							background
-						}
-					: collection === 'moon'
-						? { forecast: moon, location }
-						: {
-								unit: tideUnit,
-								predictions: tides,
-								example: tideSeries === undefined,
-								series: tideSeries,
-								reading: tideReading,
-								location: tideLocation,
-								sourceLabel: `${tideSource.replace(' · station time', '')} · ${visitorTimeZone}`
-							})
-			}}
-		/>
+	{@const tidePending = collection === 'tides' && (tideLoading || retryTides !== null)}
+	{#if tidePending}
+		<Card.Root size={size === 'sm' ? 'sm' : 'default'}>
+			<Card.Header><Card.Title>Tides</Card.Title></Card.Header>
+			<Card.Content class="grid min-h-28 place-items-center gap-3 text-center">
+				<p class="text-sm text-muted-foreground" role="status">
+					{tideLoading
+						? 'Loading NOAA tide predictions…'
+						: 'Could not reach a station with current predictions.'}
+				</p>
+				{#if retryTides}<Button size="sm" variant="outline" onclick={retryTides}>
+						Retry tides
+					</Button>{/if}
+			</Card.Content>
+		</Card.Root>
+	{/if}
+	{#if page.framework !== 'svelte'}
+		<!-- Keep the native root mounted while its server markup hydrates. -->
+		<div class={tidePending ? 'hidden' : 'contents'}>
+			<NativeForecast
+				kind={collection as 'weather' | 'moon' | 'tides'}
+				props={{
+					interactive: interaction === 'on',
+					size,
+					type: variant,
+					density: cardDensity,
+					iconType: icons.value,
+					...(collection === 'weather'
+						? {
+								unit,
+								windUnit,
+								forecast: displayedForecast,
+								hourlyForecast,
+								currentWeather:
+									scene === 'live'
+										? currentWeather
+										: {
+												...sampleCurrentWeather,
+												...displayedForecast[0],
+												name: 'Now',
+												observedAt: sampleCurrentWeather.observedAt
+											},
+								showTemperatureTrend,
+								showHighLow,
+								at:
+									skyPreview ??
+									(status === 'live' && scene === 'live'
+										? undefined
+										: Date.parse(sampleCurrentWeather.observedAt)),
+								location,
+								sourceLabel: weatherSource,
+								background
+							}
+						: collection === 'moon'
+							? { forecast: moon, location }
+							: {
+									unit: tideUnit,
+									predictions: tides,
+									example: tideSeries === undefined,
+									series: tideSeries,
+									reading: tideReading,
+									location: tideLocation,
+									sourceLabel: `${tideSource.replace(' · station time', '')} · ${visitorTimeZone}`
+								})
+				}}
+			/>
+		</div>
 	{:else if collection === 'weather'}<WeatherForecast
 			{size}
 			interactive={interaction === 'on'}
@@ -507,7 +541,7 @@
 			forecast={moon}
 			{location}
 		/>
-	{:else}<TideForecast
+	{:else if !tidePending}<TideForecast
 			{size}
 			interactive={interaction === 'on'}
 			type={variant}

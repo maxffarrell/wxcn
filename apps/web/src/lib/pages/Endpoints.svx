@@ -35,6 +35,8 @@ const forecast = await fetchWeatherForecast({
 
 The website's `/api/tides?latitude=30.2672&longitude=-97.7431` endpoint selects the nearest coastal station by default. It returns the station, high/low predictions, a prediction series, and a current reading when available. Station distances help explain inland locations. Heights use NOAA's MLLW datum.
 
+When NOAA’s station directory is unavailable, the site uses a bundled list of tidal reference stations. If the endpoint returns 503, the playground requests data directly from NOAA using station IDs selected in the browser. Your coordinates stay out of these direct requests.
+
 A fresh observation takes precedence over the predicted reading. Readings older than 30 minutes fall back to a labeled prediction; high/low events alone never fabricate a current reading. Use `timeZone` for display times and `unit` for tide heights.
 
 The included helper fetches high/low predictions for a known station:

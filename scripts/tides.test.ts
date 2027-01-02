@@ -294,6 +294,60 @@ test('demo selection rejects stations when every reading is unavailable', async 
 			},
 			{ nearestUsable: true }
 		),
-		/No station returned a fresh reading/
+		/No station returned tide predictions/
 	);
+});
+
+test('a failed NOAA directory still allows current predictions without a fresh reading', async () => {
+	const { loadTides } = await import('../apps/web/src/lib/server/forecast.ts');
+	const stamp = (minutes) =>
+		new Date(Date.now() + minutes * 60000).toISOString().slice(0, 16).replace('T', ' ');
+	const fetcher = async (input) => {
+		const url = new URL(input);
+		if (url.pathname.includes('stations')) return new Response('', { status: 503 });
+		if (url.searchParams.get('station') !== '8518750')
+			return Response.json({ error: { message: 'Unavailable' } });
+		if (url.searchParams.get('product') === 'water_level')
+			return Response.json({ data: [{ t: stamp(-60), v: '2' }] });
+		return Response.json({
+			predictions: [
+				{ t: stamp(-60), v: '1', type: 'L' },
+				{ t: stamp(60), v: '3', type: 'H' }
+			]
+		});
+	};
+	const result = await loadTides({ latitude: 40.7, longitude: -74.014 }, fetcher, {
+		nearestUsable: true
+	});
+	assert.equal(result.station.station, '8518750');
+	assert.equal(result.reading, null);
+	assert.ok(
+		tideState(result.predictions, result.series, result.reading, Date.now()).predicted !== null
+	);
+});
+
+test('highs and lows alone survive a continuous prediction outage without making up a level', async () => {
+	const { loadTides } = await import('../apps/web/src/lib/server/forecast.ts');
+	const stamp = (minutes) =>
+		new Date(Date.now() + minutes * 60000).toISOString().slice(0, 16).replace('T', ' ');
+	const fetcher = async (input) => {
+		const url = new URL(input);
+		if (url.pathname.includes('stations'))
+			return Response.json({
+				stations: [{ id: '1', name: 'Coast', lat: 41, lng: -72, type: 'R', tidal: true }]
+			});
+		if (url.searchParams.get('interval') !== 'hilo') return new Response('', { status: 503 });
+		return Response.json({
+			predictions: [
+				{ t: stamp(-180), v: '1', type: 'L' },
+				{ t: stamp(180), v: '3', type: 'H' }
+			]
+		});
+	};
+	const result = await loadTides({ latitude: 41, longitude: -72 }, fetcher, {
+		nearestUsable: true
+	});
+	assert.equal(result.predictions.length, 2);
+	assert.deepEqual(result.series, []);
+	assert.equal(result.reading, null);
 });

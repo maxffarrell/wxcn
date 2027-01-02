@@ -1,7 +1,14 @@
-import { tideState } from '@wxcn/core/tide-state.js';
+import {
+	fallbackStations,
+	nearestTides,
+	rankedStations,
+	stationTides,
+	type Station
+} from '../tide-data.ts';
+export type { Station } from '../tide-data.ts';
 import { isDaylight } from './daylight.ts';
 import { loadCurrentWeather } from './current-weather.ts';
-import type { LocationInput, TidePrediction, WeatherPeriod } from '@wxcn/core/types.js';
+import type { LocationInput, WeatherPeriod } from '@wxcn/core/types.js';
 type PointResponse = {
 	properties?: {
 		forecast?: string;
@@ -12,9 +19,6 @@ type PointResponse = {
 	};
 };
 type ForecastResponse = { properties?: { periods?: WeatherPeriod[]; updated?: string } };
-type TideValue = { t: string; v: string; type?: string };
-type TideResponse = { predictions?: TideValue[]; data?: TideValue[] };
-
 export function coordinates(url: URL) {
 	const lat = url.searchParams.get('latitude'),
 		lon = url.searchParams.get('longitude');
@@ -94,30 +98,6 @@ export async function loadForecast(
 		timeZone: properties.timeZone
 	};
 }
-export type Station = {
-	id: string;
-	name: string;
-	lat: number;
-	lng: number;
-	type?: string;
-	reference_id?: string;
-};
-function rankedStations(location: LocationInput, stations: Station[], maxKm = Infinity) {
-	const rad = (n: number) => (n * Math.PI) / 180;
-	const distance = (s: Station) => {
-		const dLat = rad(s.lat - location.latitude),
-			dLon = rad(s.lng - location.longitude);
-		const a =
-			Math.sin(dLat / 2) ** 2 +
-			Math.cos(rad(location.latitude)) * Math.cos(rad(s.lat)) * Math.sin(dLon / 2) ** 2;
-		return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(Math.max(0, 1 - a)));
-	};
-	return stations
-		.filter((s) => Number.isFinite(s.lat) && Number.isFinite(s.lng))
-		.map((s) => ({ ...s, distance: distance(s) }))
-		.filter((s) => s.distance <= maxKm)
-		.sort((a, b) => a.distance - b.distance);
-}
 export function nearestStation(location: LocationInput, stations: Station[], maxKm = 100) {
 	return rankedStations(location, stations, maxKm)[0] ?? null;
 }
@@ -135,147 +115,56 @@ export function tideStation(location: LocationInput, stations: Station[]) {
 		) ?? closest
 	);
 }
-const stationCaches = new WeakMap<typeof fetch, { expires: number; stations: Station[] }>();
+type Gauge = Station & { tidal?: boolean; greatlakes?: boolean };
+const stationCaches = new WeakMap<
+	typeof fetch,
+	Map<string, { expires: number; stations: Gauge[] }>
+>();
+async function getStations(type: 'tidepredictions' | 'waterlevels', fetcher: typeof fetch) {
+	let cache = stationCaches.get(fetcher);
+	if (!cache) {
+		cache = new Map();
+		stationCaches.set(fetcher, cache);
+	}
+	const saved = cache.get(type);
+	if (saved && saved.expires > Date.now()) return saved.stations;
+	const response = await fetcher(
+		`https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations.json?type=${type}`,
+		{
+			signal: AbortSignal.timeout(5000),
+			headers: { Accept: 'application/json', 'User-Agent': 'wxcn (https://wxcn.dev)' }
+		}
+	);
+	if (!response.ok) throw new Error('The tide station service is unavailable.');
+	const data = (await response.json()) as { stations?: Gauge[] };
+	if (!Array.isArray(data?.stations) || !data.stations.length)
+		throw new Error('No tide stations were returned.');
+	cache.set(type, { expires: Date.now() + 86400000, stations: data.stations });
+	return data.stations;
+}
+async function activeStations(fetcher: typeof fetch) {
+	const [predictions, gauges] = await Promise.all([
+		getStations('tidepredictions', fetcher),
+		getStations('waterlevels', fetcher)
+	]);
+	const active = new Set(gauges.filter((s) => s.tidal === true && !s.greatlakes).map((s) => s.id));
+	const stations = predictions.filter((s) => s.type === 'R' && active.has(s.id));
+	if (!stations.length) throw new Error('No active tidal stations returned.');
+	return stations;
+}
 export async function loadTides(
 	location: LocationInput,
 	fetcher: typeof fetch = fetch,
 	options: { nearestUsable?: boolean } = {}
 ) {
-	const searchSignal = AbortSignal.timeout(22000);
-	let stationsCache = stationCaches.get(fetcher);
-	if (!stationsCache || stationsCache.expires < Date.now()) {
-		const response = await fetcher(
-			'https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations.json?type=tidepredictions',
-			{ signal: AbortSignal.timeout(12000) }
-		);
-		if (!response.ok) throw new Error('The tide station service is unavailable.');
-		const data = (await response.json()) as { stations?: Station[] };
-		if (!Array.isArray(data?.stations)) throw new Error('No tide stations were returned.');
-		stationsCache = { stations: data.stations, expires: Date.now() + 86400000 };
-		stationCaches.set(fetcher, stationsCache);
-	}
+	const searchSignal = AbortSignal.timeout(12000);
 	if (options.nearestUsable) {
-		const response = await fetcher(
-			'https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations.json?type=waterlevels',
-			{ signal: searchSignal }
-		);
-		if (!response.ok) throw new Error('The tide station service is unavailable.');
-		const data = (await response.json()) as {
-			stations?: (Station & { tidal?: boolean; greatlakes?: boolean })[];
-		};
-		if (!Array.isArray(data?.stations)) throw new Error('No water-level stations were returned.');
-		const active = new Set(
-			data.stations
-				.filter((s: { tidal?: boolean; greatlakes?: boolean }) => s.tidal === true && !s.greatlakes)
-				.map((s: Station) => s.id)
-		);
-		const candidates = rankedStations(
-			location,
-			stationsCache.stations.filter((s) => s.type === 'R' && active.has(s.id))
-		);
-		// Probe in distance order. Wait for each batch so response speed cannot select
-		// a farther station over a nearer station with complete, fresh data.
-		for (let i = 0; i < candidates.length && !searchSignal.aborted; i += 3) {
-			const results = await Promise.all(
-				candidates.slice(i, i + 3).map(async (station) => {
-					try {
-						const result = await stationTides(location, station, fetcher, searchSignal);
-						const state = tideState(result.predictions, result.series, result.reading, Date.now());
-						return state.observed && state.predicted !== null && state.previous && state.next
-							? result
-							: null;
-					} catch {
-						return null;
-					}
-				})
-			);
-			const result = results.find((result) => result !== null);
-			if (result) return result;
-		}
-		throw new Error(
-			'No station returned a fresh reading and complete tide predictions. Please retry.'
-		);
+		const stations = await activeStations(fetcher).catch(() => fallbackStations);
+		return nearestTides(location, stations, fetcher, searchSignal);
 	}
-	const station = tideStation(location, stationsCache.stations);
+	const stations = await getStations('tidepredictions', fetcher);
+	const station = tideStation(location, stations);
 	if (!station) return { station: null, predictions: [], series: [], reading: null };
 
 	return stationTides(location, station, fetcher, searchSignal);
-}
-async function stationTides(
-	location: LocationInput,
-	station: Station & { distance: number },
-	fetcher: typeof fetch,
-	searchSignal: AbortSignal
-) {
-	const date = new Date();
-	const begin = new Date(date.getTime() - 24 * 3600000)
-		.toISOString()
-		.slice(0, 16)
-		.replace('T', ' ')
-		.replaceAll('-', '');
-	async function request(extra: Record<string, string>) {
-		const url = new URL('https://api.tidesandcurrents.noaa.gov/api/prod/datagetter');
-		url.search = new URLSearchParams({
-			application: 'wxcn',
-			datum: 'MLLW',
-			station: station.id,
-			time_zone: 'gmt',
-			units: 'english',
-			format: 'json',
-			...extra
-		}).toString();
-		const response = await fetcher(url, {
-			signal: AbortSignal.any([searchSignal, AbortSignal.timeout(4000)])
-		});
-		if (!response.ok) throw new Error('Tide data is temporarily unavailable.');
-		return (await response.json()) as TideResponse;
-	}
-	const [extrema, continuous, observed] = await Promise.all([
-		request({ product: 'predictions', begin_date: begin, range: '192', interval: 'hilo' }).catch(
-			() => null
-		),
-		request({ product: 'predictions', begin_date: begin, range: '72', interval: '6' }).catch(
-			() => null
-		),
-		request({ product: 'water_level', date: 'latest' }).catch(() => null)
-	]);
-
-	const point = (p: { t: string; v: string }) => ({
-		time: p.t.replace(' ', 'T') + 'Z',
-		height: p.v
-	});
-	const validPoint = (p: { t?: unknown; v?: unknown }) =>
-		typeof p?.t === 'string' &&
-		Number.isFinite(Date.parse(p.t.replace(' ', 'T') + 'Z')) &&
-		typeof p.v === 'string' &&
-		p.v.trim() !== '' &&
-		Number.isFinite(Number(p.v));
-	const predictions = Array.isArray(extrema?.predictions)
-		? extrema.predictions.filter(
-				(p): p is TideValue & { type: 'H' | 'L' } =>
-					validPoint(p) && (p.type === 'H' || p.type === 'L')
-			)
-		: [];
-	const series = Array.isArray(continuous?.predictions)
-		? continuous.predictions.filter(validPoint).map(point)
-		: [];
-	if (!predictions.length && !series.length)
-		throw new Error('Tide predictions are temporarily unavailable at the nearby station.');
-	const latest = (Array.isArray(observed?.data) ? observed.data : []).filter(validPoint).at(-1);
-	return {
-		station: {
-			label: station.name,
-			latitude: station.lat,
-			longitude: station.lng,
-			station: station.id,
-			distanceKm: Math.round(station.distance),
-			timeZone: location.timeZone ?? 'UTC'
-		},
-		predictions: predictions.map((p) => ({
-			...point(p),
-			type: p.type
-		})) as TidePrediction[],
-		series,
-		reading: latest ? point(latest) : null
-	};
 }

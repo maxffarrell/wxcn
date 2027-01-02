@@ -39,3 +39,4 @@ apps/web/src/lib/server/places.json
 .astro
 
 .cloudflare
+apps/web/src/lib/tide-stations.json

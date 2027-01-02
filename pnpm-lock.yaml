@@ -425,7 +425,7 @@ importers:
         version: 1.1.6(svelte@5.63.1)
       '@lucide/svelte':
         specifier: ^1.88.0
-        version: 1.96.0(svelte@5.63.1)
+        version: 1.97.0(svelte@5.63.1)
       '@tabler/icons-svelte':
         specifier: ^3.64.0
         version: 3.64.0(svelte@5.63.1)
@@ -622,7 +622,7 @@ importers:
         version: 0.5.2
       lucide-react:
         specifier: ^1.88.0
-        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
+        version: 1.97.0(@types/react@19.3.4)(react@19.3.1)
       radix-ui:
         specifier: ^1.8.2
         version: 1.10.1(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -656,7 +656,7 @@ importers:
         version: 1.1.6(svelte@5.63.1)
       '@lucide/svelte':
         specifier: ^1.88.0
-        version: 1.96.0(svelte@5.63.1)
+        version: 1.97.0(svelte@5.63.1)
       '@number-flow/svelte':
         specifier: ^0.4.2
         version: 0.4.2(patch_hash=560e63467f41ded8157239fc7e510ecd47d745e98a198a1b102763b6ba93c6b5)(svelte@5.63.1)
@@ -717,7 +717,7 @@ importers:
         version: 1.0.9(vue@3.5.48(typescript@6.0.3))
       '@lucide/vue':
         specifier: ^1.88.0
-        version: 1.96.0(vue@3.5.48(typescript@6.0.3))
+        version: 1.97.0(vue@3.5.48(typescript@6.0.3))
       '@number-flow/vue':
         specifier: ^0.5.2
         version: 0.5.2(vue@3.5.48(typescript@6.0.3))
@@ -2006,13 +2006,13 @@ packages:
   '@layerstack/utils@2.0.0-next.20':
     resolution: {integrity: sha512-/r2ufC9yNrUsT9/txwo8pUKnboQT8PiDaERMOhAcFU6GmmpGfd2kYT/s4JLCfbI4DMnoRzEalN6mfSdfvFAu0A==}
 
-  '@lucide/svelte@1.96.0':
-    resolution: {integrity: sha512-09vECdzXYnTJjpWJ4UXd0o8ASHncTxHi8nF9RyIx/E0s8JK51PQIbr2+Unbu8PpnDDR7PJmDEb9CktdepF/ulA==}
+  '@lucide/svelte@1.97.0':
+    resolution: {integrity: sha512-bVm5rHxBo/xPMyhBMqEXBrhN0dxmAFTcc8Wtl+o5IhcI+m702NnWyGGdffjjUZllE/uSoSCK5PXvD0RqswyEdg==}
     peerDependencies:
       svelte: ^5
 
-  '@lucide/vue@1.96.0':
-    resolution: {integrity: sha512-d7vCKQX8XcYbZHMWEn26w2hkc4uWuqKypY7ig8lt7TSixmMhM0itGukE7M7MM00Jq6ImmwsZozTzpAPRy7vjYg==}
+  '@lucide/vue@1.97.0':
+    resolution: {integrity: sha512-jbQz+S0Qpt31jx9e3xLc8C7hQcEgjOHZbtmDfISCJ1yE2Cab99AptjeQ7YnzNSR3f4s8q9+jmRvsryatSxNJ3w==}
     peerDependencies:
       vue: '>=3.0.1'
 
@@ -4697,8 +4697,8 @@ packages:
   lru-cache@5.1.1:
     resolution: {integrity: sha512-KpNARQA3Iwv+jTA0utUVVbrh+Jlrr1Fv0e56GGzAFOXN7dk/FviaDW8LHmK52DlcH4WP2n6gI8vN1aesBFgo9w==}
 
-  lucide-react@1.96.0:
-    resolution: {integrity: sha512-ctA7nWIg+xWPGZZDZbvoQuwelmaE0jFLu4NDujKRCLvIH49gV7K/IC0ed+B45YeKo3Gxkd7cEnbups/9k07hhw==}
+  lucide-react@1.97.0:
+    resolution: {integrity: sha512-2rQUrjTLA4C1kz0u7cG1TqnO01Ys80NhLFv0USPCGLTRc3O4gUkkYuePkyoxC1dxNpx05OiWggv76Wzm1GG5Pw==}
     peerDependencies:
       '@types/react': '*'
       react: ^16.5.1 || ^17.0.0 || ^18.0.0 || ^19.0.0
@@ -7488,11 +7488,11 @@ snapshots:
       d3-time: 3.1.1
       d3-time-format: 4.1.1
 
-  '@lucide/svelte@1.96.0(svelte@5.63.1)':
+  '@lucide/svelte@1.97.0(svelte@5.63.1)':
     dependencies:
       svelte: 5.63.1
 
-  '@lucide/vue@1.96.0(vue@3.5.48(typescript@6.0.3))':
+  '@lucide/vue@1.97.0(vue@3.5.48(typescript@6.0.3))':
     dependencies:
       vue: 3.5.48(typescript@6.0.3)
 
@@ -10172,7 +10172,7 @@ snapshots:
     dependencies:
       yallist: 3.1.1
 
-  lucide-react@1.96.0(@types/react@19.3.4)(react@19.3.1):
+  lucide-react@1.97.0(@types/react@19.3.4)(react@19.3.1):
     dependencies:
       react: 19.3.1
     optionalDependencies:
